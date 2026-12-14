@@ -37,6 +37,7 @@ import { io } from "socket.io-client";
 import type { Socket } from "socket.io-client";
 import { useSystemStore } from '../store/useSystemStore';
 import { useSpaceStore } from '../store/useSpaceStore';
+import { useUserStore } from '../store/useUserStore';
 import { getAccessToken, isLoggedIn } from '@sk/utils';
 import { notification as notificationApi } from '@sk/api';
 import { resolveSpaceIconUrl } from '#sk-web/plugins/editorApis';
@@ -44,6 +45,7 @@ import AvatarDef from '#sk-web/assets/images/avatar_def.png';
 
 const route = useRoute();
 const spaceStore = useSpaceStore();
+const userStore = useUserStore();
 const { spaceInfo, spaceAccessError, spaceAccessReady } = storeToRefs(spaceStore);
 
 const showSpaceForbidden = computed(() => {
@@ -119,7 +121,10 @@ const setupNotificationSocket = () => {
 }
 
 onMounted(async () => {
-    await spaceStore.checkSpaceAccess()
+    await Promise.all([
+        spaceStore.checkSpaceAccess(),
+        isLoggedIn() ? userStore.getUserInfo() : Promise.resolve(),
+    ])
     // 无权空间不拉通知 / 不连 socket
     if (spaceAccessError.value) {
         return

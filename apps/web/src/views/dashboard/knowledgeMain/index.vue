@@ -10,11 +10,13 @@
         <a-segmented v-model:value="activeModuleKey" :options="tabOptions" />
       </div>
       <div class="flex items-center gap-3">
-        <a-input v-model:value="keyword" @input="handleSearch" class="w-[220px]" placeholder="搜索知识库" allow-clear>
-          <template #suffix>
-            <SearchOutlined />
-          </template>
-        </a-input>
+        <SearchInput
+          v-model:value="keyword"
+          class="w-[220px]"
+          placeholder="搜索知识库"
+          search-on-input
+          @search="handleSearch"
+        />
         <a-button @click="openAddKnowledge = true">
           <template #icon>
             <PlusOutlined />

@@ -16,17 +16,13 @@
         {{ viewType === 'group' ? '所有分组' : '所有知识库' }}
       </div>
       <div class="flex items-center gap-3">
-        <a-input
+        <SearchInput
           v-model:value="keyword"
           class="w-[220px]"
           placeholder="搜索知识库"
-          allow-clear
-          @input="handleSearch"
-        >
-          <template #suffix>
-            <SearchOutlined />
-          </template>
-        </a-input>
+          search-on-input
+          @search="handleSearch"
+        />
 
         <!-- 新建下拉菜单 -->
         <a-dropdown :trigger="['click']" placement="bottomRight">

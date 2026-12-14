@@ -33,6 +33,7 @@ export enum NotificationBizType {
   SYSTEM = "system",
   APPLY_COLLABORATOR = "apply_collaborator",
   JOIN_COLLABORATOR = "join_collaborator",
+  ORG_INVITE="org_invite"
 }
 
 export interface NotificationItem {

@@ -50,8 +50,47 @@
 
           <!-- 动态操作按钮区域 -->
           <div class="w-full mt-4">
+            <!-- 优先处理：定向邀请目标邮箱不匹配 -->
+            <template v-if="info.is_target_matched === false">
+              <div class="mb-4 p-3 rounded-[8px] bg-amber-50 border border-amber-200 text-left">
+                <div class="flex items-start gap-2">
+                  <ExclamationCircleFilled class="text-amber-500 text-[16px] mt-0.5 shrink-0" />
+                  <div class="text-[13px] text-amber-900 leading-snug">
+                    <div class="font-medium mb-1">受邀账号不匹配</div>
+                    <div class="text-[12px] text-amber-700">
+                      此邀请链接仅限特定邮箱账号接受。您当前登录账号为：
+                      <span class="font-semibold">{{ currentUserEmail || '当前用户' }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 主按钮：切换账号 -->
+              <a-button
+                type="primary"
+                size="large"
+                block
+                class="rounded-[8px]"
+                @click="handleSwitchAccount"
+              >
+                切换账号登录
+              </a-button>
+
+              <!-- 次要入口：若当前账号恰好已是该空间成员，允许快捷直接进入 -->
+              <div v-if="info.user_status === OrgInvitationUserStatus.JOINED" class="mt-3 text-center">
+                <a-button
+                  type="link"
+                  size="small"
+                  class="text-[var(--sd-text-body)] hover:text-[var(--sd-link-color)] text-[12px]"
+                  @click="enterOrg(info?.org_slug, info?.org_id)"
+                >
+                  当前账号已是该{{ orgLabel }}成员，直接进入
+                </a-button>
+              </div>
+            </template>
+
             <!-- 状态 1：已是成员 -->
-            <template v-if="info.user_status === OrgInvitationUserStatus.JOINED">
+            <template v-else-if="info.user_status === OrgInvitationUserStatus.JOINED">
               <div
                 class="mb-3 text-[13px] text-[var(--sd-ant-color-primary-bg)] flex items-center justify-center gap-1">
                 <CheckCircleFilled /> 你已是该{{ orgLabel }}成员
@@ -67,28 +106,34 @@
               <div class="mb-3 text-[13px] text-[var(--ant-color-warning)] flex items-center justify-center gap-1">
                 <ClockCircleFilled /> 加入申请已提交，等待管理员审核
               </div>
-              <a-button disabled>
-                审批处理中
-              </a-button>
+              <div class="flex justify-center">
+                <a-button size="large" disabled class="rounded-[8px] px-8">
+                  审批处理中
+                </a-button>
+              </div>
             </template>
 
             <!-- 状态 3：外部临时联系人 -->
             <template v-else-if="info.user_status === OrgInvitationUserStatus.EXTERNAL">
-              <div class="mb-3 text-[13px] text-[var(--sd-text-body)]">
+              <div class="mb-3 text-[13px] text-[var(--sd-text-body)] text-center">
                 当前为外部联系人，点击升级为正式成员
               </div>
-              <a-button type="primary"  :loading="actionLoading"
-                @click="handleAccept">
-                {{ info.need_approval ? '申请转为正式成员' : '立即加入' }}
-              </a-button>
+              <div class="flex justify-center">
+                <a-button type="primary" size="large" class="rounded-[8px] px-8" :loading="actionLoading"
+                  @click="handleAccept">
+                  {{ info.need_approval ? '申请转为正式成员' : '立即加入' }}
+                </a-button>
+              </div>
             </template>
 
             <!-- 状态 4：未加入 -->
             <template v-else>
-              <a-button type="primary"  :loading="actionLoading"
-                @click="handleAccept">
-                {{ info.need_approval ? '申请加入' : '接受邀请并加入' }}
-              </a-button>
+              <div class="flex justify-center">
+                <a-button type="primary" size="large" class="rounded-[8px] px-8" :loading="actionLoading"
+                  @click="handleAccept">
+                  {{ info.need_approval ? '申请加入' : '接受邀请并加入' }}
+                </a-button>
+              </div>
             </template>
           </div>
         </div>
@@ -102,6 +147,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import {
   ExclamationCircleOutlined,
+  ExclamationCircleFilled,
   CheckCircleFilled,
   ClockCircleFilled,
 } from '@ant-design/icons-vue'
@@ -115,10 +161,26 @@ import {
 import { resolveSpaceIconUrl } from '#sk-web/plugins/editorApis'
 import AvatarDef from '#sk-web/assets/images/avatar_def.png'
 import { buildOrganizationDashboardUrl, useSpaceStore } from '#sk-web/store/useSpaceStore'
+import { useUserStore } from '#sk-web/store/useUserStore'
 
 const route = useRoute()
 const router = useRouter()
 const spaceStore = useSpaceStore()
+const userStore = useUserStore()
+
+const currentUserEmail = computed(() => {
+  return userStore.userInfo?.email || userStore.userInfo?.username || ''
+})
+
+const handleSwitchAccount = () => {
+  localStorage.removeItem('access_token')
+  router.push({
+    path: '/login',
+    query: {
+      redirect: window.location.pathname + window.location.search,
+    },
+  })
+}
 
 const token = computed(() => (route.query.token as string) || '')
 
@@ -132,32 +194,6 @@ const orgLabel = computed(() => {
 
 const orgIconUrl = computed(() => {
   return resolveSpaceIconUrl(info.value?.org_icon, AvatarDef)
-})
-
-const statusText = computed(() => {
-  switch (info.value?.user_status) {
-    case OrgInvitationUserStatus.JOINED:
-      return '已加入'
-    case OrgInvitationUserStatus.PENDING:
-      return '审批中'
-    case OrgInvitationUserStatus.EXTERNAL:
-      return '外部联系人'
-    default:
-      return '未加入'
-  }
-})
-
-const statusStyle = computed(() => {
-  switch (info.value?.user_status) {
-    case OrgInvitationUserStatus.JOINED:
-      return 'text-[var(--sd-ant-color-primary-bg)] font-medium'
-    case OrgInvitationUserStatus.PENDING:
-      return 'text-[var(--ant-color-warning)] font-medium'
-    case OrgInvitationUserStatus.EXTERNAL:
-      return 'text-[var(--sd-link-color)] font-medium'
-    default:
-      return 'text-[var(--sd-text-caption)]'
-  }
 })
 
 // 拉取邀请链接公开展现信息
@@ -174,6 +210,14 @@ const fetchInviteInfo = async () => {
   }
 
   info.value = res.data
+
+  // 若目标账号匹配且当前已是该组织成员，直接跳转进入，不再停留展示卡片
+  if (
+    res.data.is_target_matched !== false &&
+    res.data.user_status === OrgInvitationUserStatus.JOINED
+  ) {
+    await enterOrg(res.data.org_slug)
+  }
 }
 
 // 点击加入或申请
@@ -202,7 +246,7 @@ const handleAccept = async () => {
 }
 
 // 进入空间或团队
-const enterOrg = async (targetSlug?: string | null, targetOrgId?: string | null) => {
+const enterOrg = async (targetSlug?: string | null) => {
   const slug = targetSlug || info.value?.org_slug
   const orgType = info.value?.org_type || OrgType.SPACE
 

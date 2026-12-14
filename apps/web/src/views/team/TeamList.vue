@@ -4,16 +4,12 @@
     <div class="flex items-center justify-between">
       <h1 class="text-[20px] font-semibold text-[var(--sd-text-grey-900)] m-0">团队</h1>
       <div class="flex items-center gap-3">
-        <a-input
+        <SearchInput
           v-model:value="searchKeyword"
           placeholder="搜索团队"
-          allow-clear
           class="w-[220px]"
-        >
-          <template #suffix>
-            <SearchOutlined class="text-[var(--sd-text-caption)]" />
-          </template>
-        </a-input>
+          search-on-input
+        />
         <a-button
           type="primary"
           class="!bg-[#2ba471] hover:!bg-[#248d61] border-none flex items-center"
