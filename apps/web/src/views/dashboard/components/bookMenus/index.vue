@@ -3,7 +3,7 @@
     <!-- 展开态：一层菜单 + 可折叠的 MenuList -->
     <div class="px-2 h-full" v-if="expanded">
       <div
-        class="book-header flex items-center rounded-[6px] h-[36px] pl-1 pr-3 cursor-pointer hover:bg-[var(--sd-bg-primary-hover)] transition-[background-color] duration-200"
+        class="book-header flex items-center rounded-[6px] h-[32px] pl-1 pr-3 cursor-pointer hover:bg-[var(--sd-bg-primary-hover)] transition-[background-color] duration-200"
         :class="{ 'bg-[var(--sd-bg-primary-hover)]': route.path === '/dashboard/knowledge' }"
         @click="router.push('/dashboard/knowledge')">
         <a-button type="text"
@@ -13,7 +13,7 @@
             <CaretRightOutlined />
           </span>
         </a-button>
-        <span class="text-[var(--sd-text-grey-900)] font-medium">知识库</span>
+        <span class="text-[var(--sd-text-grey-900)]">知识库</span>
         <span class="ml-auto">
           <RightOutlined class="text-[12px] text-[var(--sd-text-grey-900)] opacity-60" />
         </span>
@@ -35,7 +35,7 @@
           <div class="w-[240px]">
             <div
               class="book-header flex items-center h-[32px] px-2 cursor-pointer hover:bg-[var(--sd-bg-primary-hover)] transition-[background-color] duration-200 rounded-[6px]">
-              <span class="text-[var(--sd-text-grey-900)] font-medium">知识库</span>
+              <span class="text-[var(--sd-text-grey-900)]">知识库</span>
               <span class="ml-auto">
                 <RightOutlined class="text-[12px] text-[var(--sd-text-grey-900)] opacity-60" />
               </span>

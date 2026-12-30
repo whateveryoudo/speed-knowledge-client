@@ -33,20 +33,7 @@
               :title="record.applicant_user?.nickname || record.applicant_user?.username || '-'"
               :subtitle="record.applicant_user?.username ? `@${record.applicant_user.username}` : undefined"
               :dept-text="resolveDeptPathById(record.department_id, record.department_name)"
-            >
-              <div class="inline-flex items-center gap-3 cursor-pointer max-w-full">
-                <a-avatar
-                  :src="resolveSpaceIconUrl(record.applicant_user?.avatar, AvatarDef)"
-                  class="shrink-0"
-                  size="small"
-                >
-                  {{ (record.applicant_user?.nickname || record.applicant_user?.username || 'U')[0].toUpperCase() }}
-                </a-avatar>
-                <span class="text-[14px] text-gray-900 font-medium truncate">
-                  {{ record.applicant_user?.nickname || record.applicant_user?.username || '-' }}
-                </span>
-              </div>
-            </UserHoverCard>
+            />
           </template>
 
           <template v-else-if="column.dataIndex === 'invite_role'">
@@ -112,9 +99,7 @@ import {
   type OrgJoinRequestItem,
   type SpaceDepartmentItem,
 } from '@sk/types'
-import { resolveSpaceIconUrl } from '#sk-web/plugins/editorApis'
-import AvatarDef from '#sk-web/assets/images/avatar_def.png'
-import UserHoverCard from './components/UserHoverCard.vue'
+import UserHoverCard from '#sk-web/components/userHoverCard/index.vue'
 import { useDeptPathMaps } from './composables/useDeptPathMaps'
 
 const props = defineProps<{

@@ -49,28 +49,8 @@
                 :title="record.user?.nickname || record.user?.username || '-'"
                 :subtitle="record.user?.username ? `@${record.user.username}` : undefined"
                 :dept-text="resolveMemberDeptText(record.department_names)"
-              >
-                <div class="inline-flex items-center gap-3 cursor-pointer max-w-full">
-                  <a-avatar
-                    :src="resolveSpaceIconUrl(record.user?.avatar, AvatarDef)"
-                    class="shrink-0"
-                    size="small"
-                  >
-                    {{ (record.user?.nickname || record.user?.username || 'U')[0].toUpperCase() }}
-                  </a-avatar>
-                  <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="text-[14px] text-gray-900 font-medium truncate">
-                      {{ record.user?.nickname || record.user?.username }}
-                    </span>
-                    <span
-                      v-if="isSelf(record as SpaceMemberListItem)"
-                      class="text-[11px] text-gray-500 bg-gray-100 px-1.5 py-0.2 rounded border border-solid border-gray-200 shrink-0"
-                    >
-                      你自己
-                    </span>
-                  </div>
-                </div>
-              </UserHoverCard>
+                :is-self="isSelf(record as SpaceMemberListItem)"
+              />
             </template>
 
             <template v-else-if="column.dataIndex === 'role'">
@@ -191,13 +171,11 @@ import {
 } from '@sk/types'
 import { useUserStore } from '#sk-web/store/useUserStore'
 import { useSpaceStore } from '#sk-web/store/useSpaceStore'
-import { resolveSpaceIconUrl } from '#sk-web/plugins/editorApis'
-import AvatarDef from '#sk-web/assets/images/avatar_def.png'
+import UserHoverCard from '#sk-web/components/userHoverCard/index.vue'
 import DepartmentTree from './components/DepartmentTree.vue'
 import DepartmentEditModal from './components/DepartmentEditModal.vue'
 import AdjustDepartmentModal from './components/AdjustDepartmentModal.vue'
 import TransferOwnerModal from './components/TransferOwnerModal.vue'
-import UserHoverCard from './components/UserHoverCard.vue'
 import { useDeptPathMaps } from './composables/useDeptPathMaps'
 
 const props = defineProps<{
@@ -240,12 +218,32 @@ const isCurrentOwner = computed(() => {
   return dataSource.value.some((item) => isSelf(item) && item.role === SpaceMemberRole.OWNER)
 })
 
-const columns: TableColumnType<SpaceMemberListItem>[] = [
+const selectedRoleFilter = ref<SpaceMemberRole | 'all'>('all')
+
+const roleFilterOptions = [
+  { text: '全部', value: 'all' },
+  { text: '所有者', value: SpaceMemberRole.OWNER },
+  { text: '管理员', value: SpaceMemberRole.ADMIN },
+  { text: '成员', value: SpaceMemberRole.MEMBER },
+]
+
+const columns = computed<TableColumnType<SpaceMemberListItem>[]>(() => [
   { title: '姓名', dataIndex: 'name', ellipsis: true },
-  { title: '角色', dataIndex: 'role', width: 140 },
+  {
+    title: '角色',
+    dataIndex: 'role',
+    width: 140,
+    filters: roleFilterOptions,
+    filterMultiple: false,
+    filteredValue: [selectedRoleFilter.value],
+  },
   { title: '用户名', dataIndex: 'username', width: 180 },
   { title: '操作', key: 'action', width: 80, align: 'right' },
-]
+])
+
+const resolvedRolesParam = computed(() =>
+  selectedRoleFilter.value === 'all' ? undefined : [selectedRoleFilter.value],
+)
 
 const fetchMemberList = async (pageParams: { page?: number; page_size?: number }) => {
   const res = await spaceApi.listSpaceMembers({
@@ -253,6 +251,7 @@ const fetchMemberList = async (pageParams: { page?: number; page_size?: number }
     tab: 'member',
     department_id: props.selectedDeptId || undefined,
     is_direct: isDirectOnly.value,
+    roles: resolvedRolesParam.value,
   })
   if (res.data?.extra?.active_member_count !== undefined) {
     activeMemberCount.value = res.data.extra.active_member_count
@@ -265,13 +264,29 @@ const tableOptions = computed(() => ({
   extraParams: {
     department_id: props.selectedDeptId || undefined,
     is_direct: isDirectOnly.value,
+    roles: resolvedRolesParam.value,
   },
 }))
 
-const { dataSource, loading, getList, pagination, handleTableChange } = useTable(
-  fetchMemberList,
-  tableOptions,
-)
+const {
+  dataSource,
+  loading,
+  getList,
+  pagination,
+  handleTableChange: baseHandleTableChange,
+} = useTable<SpaceMemberListItem>(fetchMemberList, tableOptions)
+
+const handleTableChange = (
+  pag: Parameters<typeof baseHandleTableChange>[0],
+  filters: Record<string, (string | number | boolean)[] | null>,
+  sorter: Parameters<typeof baseHandleTableChange>[2],
+  extra: Parameters<typeof baseHandleTableChange>[3],
+) => {
+  const roleVal = filters?.role?.[0]
+  selectedRoleFilter.value =
+    roleVal && roleVal !== 'all' ? (roleVal as SpaceMemberRole) : 'all'
+  baseHandleTableChange(pag, filters, sorter, extra)
+}
 
 const onSelectDepartment = (node: SpaceDepartmentItem) => {
   emit('update:selectedDeptId', node.id)

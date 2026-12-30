@@ -143,7 +143,7 @@ interface MenuItem {
 }
 
 const menus: MenuItem[] = [
-  { key: 'overview', title: '空间总览', icon: DashboardOutlined },
+  // { key: 'overview', title: '空间总览', icon: DashboardOutlined },
   {
     key: 'contacts-group',
     title: '人员与权限',
@@ -154,12 +154,12 @@ const menus: MenuItem[] = [
       { key: 'admins', title: '管理员设置' },
     ],
   },
-  { key: 'team', title: '团队管理', icon: ClusterOutlined },
-  { key: 'security', title: '安全中心', icon: SafetyCertificateOutlined },
-  { key: 'cost', title: '费用中心', icon: AccountBookOutlined },
-  { key: 'settings', title: '空间设置', icon: SettingOutlined },
-  { key: 'statistics', title: '统计', icon: BarChartOutlined, badge: '旗舰版' },
-  { key: 'trash', title: '回收站', icon: DeleteOutlined },
+  // { key: 'team', title: '团队管理', icon: ClusterOutlined },
+  // { key: 'security', title: '安全中心', icon: SafetyCertificateOutlined },
+  // { key: 'cost', title: '费用中心', icon: AccountBookOutlined },
+  // { key: 'settings', title: '空间设置', icon: SettingOutlined },
+  // { key: 'statistics', title: '统计', icon: BarChartOutlined, badge: '旗舰版' },
+  // { key: 'trash', title: '回收站', icon: DeleteOutlined },
 ]
 
 // 默认展开人员与权限分组

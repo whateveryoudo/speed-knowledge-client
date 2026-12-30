@@ -4,7 +4,7 @@ import EmptySearch from './empty/EmptySearch.vue'
 import SkeletonList from './skeletonList/index.vue'
 import FlexSearch from './flexSearch/index.vue'
 import NotFound from './notFound/index.vue'
-import NoAuthPage from './403notAllow/index.vue'
+import NoAuthPage from './noAuthPage/index.vue'
 import SearchInput from './searchInput/index.vue'
 export default {
   install(app: App) {

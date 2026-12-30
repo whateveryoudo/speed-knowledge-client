@@ -3,7 +3,7 @@
     <!-- 展开态：团队菜单项 + 可折叠团队列表 (Image 1) -->
     <div class="px-2" v-if="expanded">
       <div
-        class="team-header flex items-center rounded-[6px] h-[36px] pl-1 pr-3 cursor-pointer hover:bg-[var(--sd-bg-primary-hover)] transition-[background-color] duration-200"
+        class="team-header flex items-center rounded-[6px] h-[32px] pl-1 pr-3 cursor-pointer hover:bg-[var(--sd-bg-primary-hover)] transition-[background-color] duration-200"
         :class="{ 'bg-[var(--sd-bg-primary-hover)]': route.path === '/dashboard/team' }"
         @click="router.push('/dashboard/team')"
       >
@@ -16,7 +16,7 @@
             <CaretRightOutlined />
           </span>
         </a-button>
-        <span class="text-[var(--sd-text-grey-900)] font-medium text-[14px]">团队</span>
+        <span class="text-[var(--sd-text-grey-900)] text-[14px]">团队</span>
         <span class="ml-auto">
           <RightOutlined class="text-[12px] text-[var(--sd-text-grey-900)] opacity-60" />
         </span>
@@ -32,7 +32,7 @@
             :key="team.id"
             class="flex items-center gap-2 h-[32px] px-2 rounded-[6px] cursor-pointer hover:bg-[var(--sd-bg-primary-hover)] transition-colors"
             :class="{
-              'bg-[var(--sd-bg-primary-hover)] font-medium': route.path === `/dashboard/team/${team.slug}`,
+              'bg-[var(--sd-bg-primary-hover)] ': route.path === `/dashboard/team/${team.slug}`,
             }"
             @click="router.push(`/dashboard/team/${team.slug}`)"
           >
@@ -47,7 +47,7 @@
           </div>
         </div>
         <p v-else class="text-[var(--sd-text-caption)] text-center py-2 m-0">
-          暂无团队
+          暂无常用团队
         </p>
       </Collapse>
     </div>
@@ -101,11 +101,11 @@ import {
   LockOutlined,
 } from '@ant-design/icons-vue'
 import { Collapse } from 'vue-collapsed'
-import to from 'await-to-js'
-import { team as teamApi } from '@sk/api'
-import { TeamVisibility, type TeamListItem } from '@sk/types'
+import { TeamVisibility } from '@sk/types'
 import TeamAvatar from '#sk-web/views/team/components/TeamAvatar.vue'
+import { storeToRefs } from 'pinia'
 import { useSpaceStore } from '#sk-web/store/useSpaceStore'
+import { useTeamStore } from '#sk-web/store/useTeamStore'
 
 const props = withDefaults(
   defineProps<{
@@ -119,9 +119,9 @@ const props = withDefaults(
 const router = useRouter()
 const route = useRoute()
 const spaceStore = useSpaceStore()
+const teamStore = useTeamStore()
+const { pinnedTeams: teams, loadingPinned: loading } = storeToRefs(teamStore)
 const innerExpanded = ref(true)
-const teams = ref<TeamListItem[]>([])
-const loading = ref(false)
 
 const toggleInner = () => {
   innerExpanded.value = !innerExpanded.value
@@ -129,12 +129,7 @@ const toggleInner = () => {
 
 const fetchTeams = async () => {
   if (spaceStore.isPersonalSpace) return
-  loading.value = true
-  const [error, res] = await to(teamApi.getMyTeamList())
-  loading.value = false
-  if (!error && res?.data) {
-    teams.value = res.data
-  }
+  await teamStore.fetchPinnedTeams()
 }
 
 onMounted(() => {
@@ -149,7 +144,7 @@ watch(
     if (!isPersonal) {
       fetchTeams()
     } else {
-      teams.value = []
+      teamStore.clearPinnedTeams()
     }
   },
 )

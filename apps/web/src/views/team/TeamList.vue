@@ -75,12 +75,12 @@
         <!-- 操作栏（置顶 & 更多菜单） -->
         <template v-else-if="column.key === 'action'">
           <div class="flex items-center justify-end gap-3" @click.stop>
-            <a-tooltip :title="isPinned(record.id) ? '移出常用' : '设为常用'">
+            <a-tooltip :title="isPinned(record as TeamListItem) ? '移出常用' : '设为常用'">
               <span
                 class="inline-flex cursor-pointer text-[14px] text-[var(--sd-grey-8)] hover:text-[var(--sd-link-color)] transition-colors"
-                @click.stop="togglePin(record.id)"
+                @click.stop="togglePin(record as TeamListItem)"
               >
-                <PushpinFilled v-if="isPinned(record.id)" class="text-[var(--sd-link-color)]" />
+                <PushpinFilled v-if="isPinned(record as TeamListItem)" class="text-[var(--sd-link-color)]" />
                 <PushpinOutlined
                   v-else
                   class="opacity-0 group-hover:opacity-100 transition-opacity text-[var(--sd-grey-7)]"
@@ -99,10 +99,10 @@
               </a-button>
               <template #overlay>
                 <a-menu>
-                  <a-menu-item key="enter" @click="goTeamDetail(record)">
+                  <a-menu-item key="enter" @click="goTeamDetail(record as TeamListItem)">
                     进入团队
                   </a-menu-item>
-                  <a-menu-item key="edit" @click="openEdit(record)">
+                  <a-menu-item key="edit" @click="openEdit(record as TeamListItem)">
                     编辑团队
                   </a-menu-item>
                 </a-menu>
@@ -137,9 +137,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  SearchOutlined,
   PlusOutlined,
-  TeamOutlined,
   LockOutlined,
   PushpinOutlined,
   PushpinFilled,
@@ -150,6 +148,7 @@ import to from 'await-to-js'
 import dayjs from 'dayjs'
 import { team as teamApi } from '@sk/api'
 import { TeamVisibility, type TeamListItem } from '@sk/types'
+import { useTeamStore } from '#sk-web/store/useTeamStore'
 import CreateTeamModal from './components/CreateTeamModal.vue'
 import EditTeamModal from './components/EditTeamModal.vue'
 import TeamAvatar from './components/TeamAvatar.vue'
@@ -162,27 +161,22 @@ const openCreateModal = ref(false)
 const openEditModal = ref(false)
 const currentEditTeam = ref<TeamListItem | null>(null)
 
-// 常用团队本地缓存（待后端接口提供后无缝对接）
-const PINNED_STORAGE_KEY = 'sk_pinned_team_ids'
-const pinnedTeamIds = ref<string[]>(
-  JSON.parse(localStorage.getItem(PINNED_STORAGE_KEY) || '[]'),
-)
+const teamStore = useTeamStore()
 
-const savePinned = () => {
-  localStorage.setItem(PINNED_STORAGE_KEY, JSON.stringify(pinnedTeamIds.value))
-}
+const isPinned = (record: TeamListItem) => Boolean(record.is_pinned)
 
-const isPinned = (id: string) => pinnedTeamIds.value.includes(id)
-
-const togglePin = (id: string) => {
-  if (isPinned(id)) {
-    pinnedTeamIds.value = pinnedTeamIds.value.filter((item) => item !== id)
+const togglePin = async (record: TeamListItem) => {
+  if (isPinned(record)) {
+    const ok = await teamStore.unpinTeam(record.id)
+    if (!ok) return
+    record.is_pinned = false
     message.success('已取消常用')
   } else {
-    pinnedTeamIds.value.push(id)
+    const ok = await teamStore.pinTeam(record.id)
+    if (!ok) return
+    record.is_pinned = true
     message.success('已设为常用')
   }
-  savePinned()
 }
 
 // 过滤后的团队列表
@@ -279,6 +273,7 @@ const openEdit = (team: TeamListItem) => {
 
 const handleCreateSuccess = (newTeam: any) => {
   fetchTeams()
+  teamStore.fetchPinnedTeams()
   if (newTeam?.slug) {
     router.push(`/dashboard/team/${newTeam.slug}`)
   }
@@ -286,6 +281,7 @@ const handleCreateSuccess = (newTeam: any) => {
 
 const handleEditSuccess = () => {
   fetchTeams()
+  teamStore.fetchPinnedTeams()
 }
 
 onMounted(() => {

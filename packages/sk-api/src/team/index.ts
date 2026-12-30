@@ -7,6 +7,11 @@ import type {
   TeamCreate,
   TeamUpdate,
   KnowledgeGroupItem,
+  TeamMemberQuery,
+  TeamMemberListResult,
+  TeamMemberBatchAdd,
+  TeamMemberRole,
+  TeamCommonPinItem,
 } from "@sk/types";
 
 /** 获取当前用户在当前空间下的团队列表 */
@@ -67,5 +72,82 @@ export const createTeamKnowledgeGroup = (
   identifier: string
 ): Promise<ResponseType<KnowledgeGroupItem>> => {
   return request.post(`${teamPrefix}/${identifier}/groups/create`);
+};
+
+const serializeQueryParams = (params?: Record<string, unknown>) => {
+  const searchParams = new URLSearchParams();
+  if (!params) return "";
+  Object.entries(params).forEach(([key, value]) => {
+    if (value === undefined || value === null || value === "") return;
+    if (Array.isArray(value)) {
+      value.forEach((v) => {
+        if (v !== undefined && v !== null && v !== "") {
+          searchParams.append(key, String(v));
+        }
+      });
+    } else {
+      searchParams.append(key, String(value));
+    }
+  });
+  return searchParams.toString();
+};
+
+/** 分页获取团队成员列表 */
+export const listTeamMembers = (
+  identifier: string,
+  params?: TeamMemberQuery
+): Promise<ResponseType<TeamMemberListResult>> => {
+  return request.get(`${teamPrefix}/${identifier}/members`, {
+    params,
+    paramsSerializer: serializeQueryParams,
+  });
+};
+
+/** 从空间通讯录批量添加团队成员 */
+export const batchAddTeamMembers = (
+  identifier: string,
+  data: TeamMemberBatchAdd
+): Promise<ResponseType<boolean>> => {
+  return request.post(`${teamPrefix}/${identifier}/members/batch`, data);
+};
+
+/** 修改团队成员角色 */
+export const updateTeamMemberRole = (
+  identifier: string,
+  memberId: string,
+  role: TeamMemberRole
+): Promise<ResponseType<unknown>> => {
+  return request.put(`${teamPrefix}/${identifier}/members/${memberId}/role`, {
+    role,
+  });
+};
+
+/** 移出团队成员或本人退出团队 */
+export const removeTeamMember = (
+  identifier: string,
+  memberId: string
+): Promise<ResponseType<boolean>> => {
+  return request.delete(`${teamPrefix}/${identifier}/members/${memberId}`);
+};
+
+/** 获取当前空间下常用团队列表 */
+export const getTeamCommonPinList = (): Promise<
+  ResponseType<TeamCommonPinItem[]>
+> => {
+  return request.get(`${teamPrefix}/common-pin/list`);
+};
+
+/** 设为常用团队 */
+export const createTeamCommonPin = (
+  team_id: string
+): Promise<ResponseType<TeamCommonPinItem>> => {
+  return request.post(`${teamPrefix}/common-pin/create`, { team_id });
+};
+
+/** 取消常用团队 */
+export const deleteTeamCommonPin = (
+  team_id: string
+): Promise<ResponseType<boolean>> => {
+  return request.delete(`${teamPrefix}/common-pin/${team_id}`);
 };
 

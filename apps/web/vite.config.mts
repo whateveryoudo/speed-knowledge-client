@@ -200,6 +200,7 @@ export default defineConfig(({ mode }) => {
       ...(mode === 'development' ? [vueDevTools()] : []),
       Unocss(),
       Components({
+        dirs: ['src/components/global'],
         resolvers: [
           AntDesignVueResolver({
             importStyle: false, // 不使用自动导入样式

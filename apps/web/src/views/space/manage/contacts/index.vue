@@ -6,23 +6,16 @@
     <!-- Tab 栏与操作栏 -->
     <div class="flex items-center justify-between gap-4 pb-4 shrink-0 flex-wrap">
       <div class="w-fit">
-        <a-segmented
-          v-model:value="activeTab"
-          :options="tabOptions"
-          @change="(val) => switchTab(val as TabKey)"
-        >
+        <a-segmented v-model:value="activeTab" :options="tabOptions" @change="(val) => switchTab(val as TabKey)">
           <template #label="{ payload }">
             <span class="inline-flex items-center gap-1.5 px-0.5">
               <span>{{ payload?.label }}</span>
-              <span
-                v-if="payload?.count && payload.count > 0"
+              <span v-if="payload?.count && payload.count > 0"
                 class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1.5 text-[11px] leading-none font-medium rounded-full"
-                :class="
-                  payload.key === 'approval'
+                :class="payload.key === 'approval'
                     ? 'bg-[var(--sd-red-6)] text-white'
                     : 'bg-[var(--ant-color-primary)] text-white'
-                "
-              >
+                  ">
                 {{ payload.count > 99 ? '99+' : payload.count }}
               </span>
             </span>
@@ -32,31 +25,17 @@
 
       <!-- 右侧操作栏 -->
       <div class="flex items-center gap-3">
-        <a-tree-select
-          v-if="activeTab === 'invite' || activeTab === 'approval'"
-          v-model:value="flatDeptIds"
-          :tree-data="departmentTree"
-          :field-names="{ label: 'name', value: 'id', children: 'children' }"
-          placeholder="筛选部门"
-          multiple
-          tree-checkable
-          :max-tag-count="1"
-          allow-clear
-          tree-default-expand-all
-          class="w-[210px]"
-        />
+        <a-tree-select v-if="activeTab === 'invite' || activeTab === 'approval'" v-model:value="flatDeptIds"
+          :tree-data="departmentTree" :field-names="{ label: 'name', value: 'id', children: 'children' }"
+          placeholder="筛选部门" multiple tree-checkable :max-tag-count="1" allow-clear tree-default-expand-all
+          class="w-[210px]" />
 
-        <SearchInput
-          v-if="activeTab !== 'member'"
-          v-model:value="searchInputValue"
-          :placeholder="searchPlaceholder"
-          class="w-[220px]"
-          @search="handleSearch"
-        />
+        <SearchInput v-if="activeTab !== 'member'" v-model:value="searchInputValue" :placeholder="searchPlaceholder"
+          class="w-[220px]" @search="handleSearch" />
 
         <!-- 空间成员操作栏 -->
         <template v-if="activeTab === 'member'">
-          <a-button class="rounded-[6px]" @click="handleExport">导出</a-button>
+          <!-- <a-button class="rounded-[6px]" @click="handleExport">导出</a-button> -->
           <a-dropdown placement="bottomRight">
             <a-button type="primary" class="rounded-[6px]">添加成员</a-button>
             <template #overlay>
@@ -67,26 +46,18 @@
                     <span>链接邀请成员</span>
                   </div>
                 </a-menu-item>
-                <a-menu-item
-                  key="email"
-                  class="py-2 px-3 text-[13px]"
-                  @click="showEmailInviteModal = true"
-                >
+                <a-menu-item key="email" class="py-2 px-3 text-[13px]" @click="showEmailInviteModal = true">
                   <div class="flex items-center gap-2">
                     <MailOutlined class="text-[14px]" />
                     <span>邮箱邀请成员</span>
                   </div>
                 </a-menu-item>
-                <a-menu-item
-                  key="batch"
-                  class="py-2 px-3 text-[13px]"
-                  @click="message.info('批量导入功能正在开发中')"
-                >
+                <!-- <a-menu-item key="batch" class="py-2 px-3 text-[13px]" @click="message.info('批量导入功能正在开发中')">
                   <div class="flex items-center gap-2">
                     <ImportOutlined class="text-[14px]" />
                     <span>批量导入</span>
                   </div>
-                </a-menu-item>
+                </a-menu-item> -->
               </a-menu>
             </template>
           </a-dropdown>
@@ -114,11 +85,7 @@
 
         <!-- 已离职人员操作栏 -->
         <template v-else-if="activeTab === 'resigned' && resignedSelectedKeys.length > 0">
-          <a-button
-            danger
-            class="rounded-[6px]"
-            @click="externalResignedRef?.batchHardDelete()"
-          >
+          <a-button danger class="rounded-[6px]" @click="externalResignedRef?.batchHardDelete()">
             批量彻底删除 ({{ resignedSelectedKeys.length }})
           </a-button>
         </template>
@@ -127,72 +94,34 @@
 
     <!-- 主体区域：按 Tab 分发到对应子面板 -->
     <div
-      class="flex-1 min-h-0 flex border border-solid border-[var(--sd-border-primary)] rounded-[8px] overflow-hidden bg-white"
-    >
-      <SpaceMemberPanel
-        v-if="activeTab === 'member'"
-        ref="memberPanelRef"
-        :department-tree="departmentTree"
-        v-model:selected-dept-id="selectedDeptId"
-        v-model:selected-dept-node="selectedDeptNode"
-        @refresh-departments="fetchDepartmentTree"
-      />
+      class="flex-1 min-h-0 flex border border-solid border-[var(--sd-border-primary)] rounded-[8px] overflow-hidden bg-white">
+      <SpaceMemberPanel v-if="activeTab === 'member'" ref="memberPanelRef" :department-tree="departmentTree"
+        v-model:selected-dept-id="selectedDeptId" v-model:selected-dept-node="selectedDeptNode"
+        @refresh-departments="fetchDepartmentTree" />
 
-      <DirectInviteTable
-        v-else-if="activeTab === 'invite'"
-        ref="directInviteRef"
-        :space-id="spaceStore.spaceInfo?.id || ''"
-        :space-name="spaceStore.spaceInfo?.name"
-        :keyword="appliedKeyword"
-        :department-ids="flatDeptIds"
-        :department-tree="departmentTree"
-        @update-counts="fetchPendingCounts"
-      />
+      <DirectInviteTable v-else-if="activeTab === 'invite'" ref="directInviteRef"
+        :space-id="spaceStore.spaceInfo?.id || ''" :space-name="spaceStore.spaceInfo?.name" :keyword="appliedKeyword"
+        :department-ids="flatDeptIds" :department-tree="departmentTree" @update-counts="fetchPendingCounts" />
 
-      <JoinApprovalTable
-        v-else-if="activeTab === 'approval'"
-        :space-id="spaceStore.spaceInfo?.id || ''"
-        :space-name="spaceStore.spaceInfo?.name"
-        :keyword="appliedKeyword"
-        :department-ids="flatDeptIds"
-        :department-tree="departmentTree"
-        @update-counts="fetchPendingCounts"
-      />
+      <JoinApprovalTable v-else-if="activeTab === 'approval'" :space-id="spaceStore.spaceInfo?.id || ''"
+        :space-name="spaceStore.spaceInfo?.name" :keyword="appliedKeyword" :department-ids="flatDeptIds"
+        :department-tree="departmentTree" @update-counts="fetchPendingCounts" />
 
-      <ExternalResignedTable
-        v-else
-        ref="externalResignedRef"
-        :tab="activeTab"
-        :keyword="appliedKeyword"
-        :department-tree="departmentTree"
-        @selection-change="(keys) => (resignedSelectedKeys = keys)"
-      />
+      <ExternalResignedTable v-else ref="externalResignedRef" :tab="activeTab" :keyword="appliedKeyword"
+        :department-tree="departmentTree" @selection-change="(keys) => (resignedSelectedKeys = keys)" />
     </div>
 
     <!-- 邀请与添加弹窗 -->
-    <AddMemberModal
-      v-model:visible="showAddMemberModal"
-      :department-tree="departmentTree"
-      @success="handleAddMemberSuccess"
-    />
+    <AddMemberModal v-model:visible="showAddMemberModal" :department-tree="departmentTree"
+      @success="handleAddMemberSuccess" />
 
-    <OrgInviteModal
-      v-model:visible="showInviteModal"
-      org-type="space"
-      :org-id="spaceStore.spaceInfo?.id || ''"
-      :org-name="spaceStore.spaceInfo?.name"
-      :default-dept-id="selectedDeptId"
-      :department-tree="departmentTree"
-    />
+    <OrgInviteModal v-model:visible="showInviteModal" org-type="space" :org-id="spaceStore.spaceInfo?.id || ''"
+      :org-name="spaceStore.spaceInfo?.name" :default-dept-id="selectedDeptId" :department-tree="departmentTree" />
 
-    <OrgDirectInviteModal
-      v-model:visible="showEmailInviteModal"
-      org-type="space"
+    <OrgDirectInviteModal v-model:visible="showEmailInviteModal" org-type="space"
       :org-id="spaceStore.spaceInfo?.id || ''"
       :default-dept-id="activeTab === 'member' ? selectedDeptId : (flatDeptIds[0] ?? null)"
-      :department-tree="departmentTree"
-      @success="handleDirectInviteSuccess"
-    />
+      :department-tree="departmentTree" @success="handleDirectInviteSuccess" />
   </div>
 </template>
 
@@ -314,8 +243,11 @@ const fetchDepartmentTree = async () => {
   departmentTree.value = res?.data || []
   if (!selectedDeptId.value && departmentTree.value.length > 0) {
     const root = departmentTree.value[0]
-    selectedDeptId.value = root.id
-    selectedDeptNode.value = root
+    if (root) {
+      selectedDeptId.value = root.id
+      selectedDeptNode.value = root
+
+    }
   }
 }
 

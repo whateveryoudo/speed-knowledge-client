@@ -40,20 +40,7 @@
               :title="record.user?.nickname || record.user?.username || '-'"
               :subtitle="record.user?.username ? `@${record.user.username}` : undefined"
               :dept-text="resolveMemberDeptText(record.department_names)"
-            >
-              <div class="inline-flex items-center gap-3 cursor-pointer max-w-full">
-                <a-avatar
-                  :src="resolveSpaceIconUrl(record.user?.avatar, AvatarDef)"
-                  class="shrink-0"
-                  size="small"
-                >
-                  {{ (record.user?.nickname || record.user?.username || 'U')[0].toUpperCase() }}
-                </a-avatar>
-                <span class="text-[14px] text-gray-900 font-medium truncate">
-                  {{ record.user?.nickname || record.user?.username }}
-                </span>
-              </div>
-            </UserHoverCard>
+            />
           </template>
 
           <template v-else-if="column.dataIndex === 'status'">
@@ -121,9 +108,7 @@ import { useTable } from 'speed-components-ui/hooks'
 import { space as spaceApi } from '@sk/api'
 import type { SpaceDepartmentItem, SpaceMemberListItem } from '@sk/types'
 import { useSpaceStore } from '#sk-web/store/useSpaceStore'
-import { resolveSpaceIconUrl } from '#sk-web/plugins/editorApis'
-import AvatarDef from '#sk-web/assets/images/avatar_def.png'
-import UserHoverCard from './components/UserHoverCard.vue'
+import UserHoverCard from '#sk-web/components/userHoverCard/index.vue'
 import { useDeptPathMaps } from './composables/useDeptPathMaps'
 
 const props = defineProps<{

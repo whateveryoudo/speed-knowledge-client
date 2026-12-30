@@ -13,5 +13,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({
+  name: 'SiteBeian',
+})
 import beianIcon from '#sk-web/assets/images/beian-icon.png'
 </script>

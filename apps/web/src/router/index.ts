@@ -40,8 +40,30 @@ const router = createRouter({
               path: 'public-area',
               component: () => import('../views/dashboard/publicArea/index.vue'),
             },
-            { path: 'team', component: () => import('../views/team/index.vue') },
-            { path: 'team/:team_slug', component: () => import('../views/team/index.vue') },
+            { path: 'team', component: () => import('../views/team/TeamList.vue') },
+            {
+              path: 'team/:team_slug',
+              component: () => import('../views/team/workspace/index.vue'),
+              redirect: (to) => `/dashboard/team/${to.params.team_slug}/knowledge`,
+              children: [
+                {
+                  path: 'knowledge',
+                  component: () => import('../views/team/workspace/knowledge/index.vue'),
+                },
+                {
+                  path: 'activities',
+                  component: () => import('../views/team/workspace/activities/index.vue'),
+                },
+                {
+                  path: 'topics',
+                  component: () => import('../views/team/workspace/topics/index.vue'),
+                },
+                {
+                  path: 'members',
+                  component: () => import('../views/team/workspace/members/index.vue'),
+                },
+              ],
+            },
           ],
         },
         {
@@ -121,13 +143,11 @@ const router = createRouter({
             },
             {
               path: 'permissions',
-              component: () => import('../views/space/manage/components/PlaceholderView.vue'),
-              props: { title: '权限设置', description: '全局空间角色组与权限策略配置建设中，敬请期待！' },
+              component: () => import('../views/space/manage/permissions/index.vue'),
             },
             {
               path: 'admins',
-              component: () => import('../views/space/manage/components/PlaceholderView.vue'),
-              props: { title: '管理员设置', description: '空间超级管理员与分级管理员授权建设中，敬请期待！' },
+              component: () => import('../views/space/manage/admins/index.vue'),
             },
             {
               path: 'team',

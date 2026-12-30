@@ -6,7 +6,7 @@ import router from './router'
 import store from './store'
 import SpeedComponents from 'speed-components-ui/components'
 import 'speed-components-ui/dist/style.css'
-import globalComponents from '#sk-web/components/global'
+// import globalComponents from '#sk-web/components/global'
 import { attachment as attachmentApi, initSkApiConfig } from '@sk/api'
 import { message } from 'ant-design-vue'
 import 'uno.css'
@@ -64,5 +64,6 @@ app.use(SpeedComponents as any, {
   }),
   transformFileItem,
 })
-app.use(globalComponents)
+// 已交由 unplugin-vue-components 自动按需扫描 src/components/global，无需全局注册
+// app.use(globalComponents)
 app.mount('#app')

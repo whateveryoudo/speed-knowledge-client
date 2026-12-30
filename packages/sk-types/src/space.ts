@@ -52,6 +52,7 @@ export interface SpaceDepartmentItem {
   sort_order: number
   children?: SpaceDepartmentItem[]
   has_children?: boolean
+  member_count?: number
 }
 
 export interface SpaceDepartmentCreate {
@@ -88,6 +89,7 @@ export interface SpaceMemberQuery {
   keyword?: string
   department_id?: string
   is_direct?: boolean
+  roles?: SpaceMemberRole[]
   page?: number
   page_size?: number
 }
@@ -100,5 +102,15 @@ export interface SpaceTransferOwnerParams {
   target_user_id: number
   exit_space?: boolean
   target_role_if_stay?: SpaceMemberRole
+}
+
+export interface SpaceMemberPermissionSettings {
+  allow_member_create_team: boolean
+  allow_external_invite_via_link: boolean
+}
+
+export interface SpaceMemberPermissionSettingsUpdate {
+  allow_member_create_team?: boolean
+  allow_external_invite_via_link?: boolean
 }
 

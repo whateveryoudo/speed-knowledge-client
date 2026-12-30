@@ -11,6 +11,8 @@ import type {
   SpaceMemberQuery,
   SpaceMemberExtra,
   SpaceTransferOwnerParams,
+  SpaceMemberPermissionSettings,
+  SpaceMemberPermissionSettingsUpdate,
 } from '@sk/types'
 import { SpaceMemberRole } from '@sk/types'
 
@@ -114,11 +116,32 @@ export interface SpaceMemberListResult {
   extra?: SpaceMemberExtra
 }
 
+const serializeQueryParams = (params?: Record<string, any>) => {
+  const searchParams = new URLSearchParams()
+  if (!params) return ''
+  Object.entries(params).forEach(([key, value]) => {
+    if (value === undefined || value === null || value === '') return
+    if (Array.isArray(value)) {
+      value.forEach((v) => {
+        if (v !== undefined && v !== null && v !== '') {
+          searchParams.append(key, String(v))
+        }
+      })
+    } else {
+      searchParams.append(key, String(value))
+    }
+  })
+  return searchParams.toString()
+}
+
 /** 分页查询空间成员列表 */
 export const listSpaceMembers = (
   params?: SpaceMemberQuery,
 ): Promise<ResponseType<SpaceMemberListResult>> => {
-  return request.get(`${spaceMemberPrefix}/`, { params })
+  return request.get(`${spaceMemberPrefix}/`, {
+    params,
+    paramsSerializer: serializeQueryParams,
+  })
 }
 
 /** 添加或恢复空间成员 */
@@ -167,5 +190,19 @@ export const transferSpaceOwner = (
   data: SpaceTransferOwnerParams,
 ): Promise<ResponseType<boolean>> => {
   return request.post(`${spaceMemberPrefix}/transfer-owner`, data)
+}
+
+/** 获取当前空间成员角色权限设置 */
+export const getSpacePermissionSettings = (): Promise<
+  ResponseType<SpaceMemberPermissionSettings>
+> => {
+  return request.get(`${spacePrefix}/current/permission-settings`)
+}
+
+/** 更新当前空间成员角色权限设置 */
+export const updateSpacePermissionSettings = (
+  data: SpaceMemberPermissionSettingsUpdate,
+): Promise<ResponseType<boolean>> => {
+  return request.patch(`${spacePrefix}/current/permission-settings`, data)
 }
 
