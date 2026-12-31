@@ -6,6 +6,7 @@ import {
   LoginResponse,
   SendEmailCodeRequest,
   SendEmailCodeResponse,
+  WsTicketResponse,
 } from "@sk/types";
 
 export const getVerificateCode = (): Promise<ResponseType<CaptchaResponse>> => {
@@ -40,4 +41,12 @@ export const login = (
       },
     ],
   });
+};
+
+export const logout = (): Promise<ResponseType<{ message: string }>> => {
+  return request.post(`${authPrefix}/logout`);
+};
+
+export const createWsTicket = (): Promise<ResponseType<WsTicketResponse>> => {
+  return request.post(`${authPrefix}/ws-ticket`);
 };

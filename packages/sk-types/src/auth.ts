@@ -7,8 +7,20 @@ export interface LoginParams {
   verificateCode?: string
 }
 
+export interface LoginUserBrief {
+  id: number
+  username: string
+  nickname?: string | null
+  avatar?: string | null
+}
+
 export interface LoginResponse {
-  access_token: string
+  user: LoginUserBrief
+}
+
+export interface WsTicketResponse {
+  ticket: string
+  expires_in: number
 }
 
 export interface LoginErrorDetail {

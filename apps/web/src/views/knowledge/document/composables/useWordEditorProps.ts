@@ -1,5 +1,6 @@
 import { computed, type Ref } from 'vue'
 import { apiVersion } from '@sk/api'
+import { getCsrfToken } from '@sk/utils'
 import type { DocumentItem } from '@sk/types'
 import type { UserInfo } from '@sk/types'
 
@@ -24,7 +25,7 @@ export function useWordEditorProps(options: {
         doubao: {
           url: baseUrl + '/ai/doubao/stream',
           header: {
-            Authorization: `Bearer ${window.localStorage.getItem('access_token')}`,
+            'X-CSRF-TOKEN': getCsrfToken() || '',
           },
           bodyParams: (action: string, content: string, customPrompt: string): Record<string, any> => ({
             action,

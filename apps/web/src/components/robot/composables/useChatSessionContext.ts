@@ -123,11 +123,11 @@ function initChatState(config: ChatConfig): ChatSessionContext {
     renameConversationLoading.value = true
     const response = await fetch(API_BASE_URL, {
       method: "POST",
+      credentials: "include",
       headers: {
-        Authorization: `Bearer ${config.token}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ name, user: config.token }),
+      body: JSON.stringify({ name }),
     });
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
@@ -179,11 +179,10 @@ function initChatState(config: ChatConfig): ChatSessionContext {
       "/deepApi/v1/conversations/" + id;
     const response = await fetch(API_BASE_URL, {
       method: "DELETE",
+      credentials: "include",
       headers: {
-        Authorization: `Bearer ${config.token}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ user: config.token }),
     });
     if (response.status === 204) {
       // 调整左侧菜单顺序

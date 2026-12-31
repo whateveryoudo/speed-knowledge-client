@@ -8,6 +8,12 @@
  */
 import axios, { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
 
+const getCsrfToken = (): string | null => {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie.match(/(?:^|; )csrf_token=([^;]*)/);
+  return match ? decodeURIComponent(match[1]) : null;
+};
+
 // 统一配置请求返回数据类型
 export type ResponseType<T = any> = {
   errCode: number;
@@ -50,19 +56,24 @@ export const initSkApiConfig = (options: ApiOptions) => {
 
 const request = axios.create({
   timeout: 100000,
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json;charset=UTF-8",
   },
 });
 
+const MUTATING_METHODS = new Set(["post", "put", "patch", "delete"]);
+
 request.interceptors.request.use(
   (config: AxiosRequestConfig<any>) => {
     config.baseURL = apiOptions.baseURL;
-    // 其他请求优先使用路由守卫写入的 token；无则回退到测试 token
-    const token = localStorage.getItem("access_token");
-    // 这里新增逻辑，无token则不添加Authorization头（否则会强制触发后端进行token校验）
-    if (token && config.headers) {
-      config.headers["Authorization"] = `Bearer ${token}`;
+    config.withCredentials = true;
+    const method = (config.method || "get").toLowerCase();
+    if (MUTATING_METHODS.has(method) && config.headers) {
+      const csrfToken = getCsrfToken();
+      if (csrfToken) {
+        config.headers["X-CSRF-TOKEN"] = csrfToken;
+      }
     }
     return config;
   },

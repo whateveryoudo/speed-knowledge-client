@@ -1,4 +1,5 @@
 import axios, { type AxiosError, type AxiosInstance, type AxiosRequestConfig } from 'axios';
+import { getCsrfToken } from '@sk/utils';
 
 export type RobotApiEnvelope<T = any> = {
   success?: boolean;
@@ -8,22 +9,32 @@ export type RobotApiEnvelope<T = any> = {
 };
 
 export type RobotApiOptions = {
-  token: string;
+  token?: string;
   onError?: (msg: string) => void;
   onUnauthorized?: () => void;
 };
 
+const MUTATING_METHODS = new Set(['post', 'put', 'patch', 'delete']);
+
 export function createRobotRequest(options: RobotApiOptions): AxiosInstance {
   const instance = axios.create({
     timeout: 30000,
+    withCredentials: true,
     headers: {
       'Content-Type': 'application/json;charset=UTF-8',
     },
   });
 
   instance.interceptors.request.use((config) => {
+    config.withCredentials = true;
     config.headers = config.headers ?? {};
-    config.headers.Authorization = `Bearer ${options.token}`;
+    const method = (config.method || 'get').toLowerCase();
+    if (MUTATING_METHODS.has(method)) {
+      const csrfToken = getCsrfToken();
+      if (csrfToken) {
+        config.headers['X-CSRF-TOKEN'] = csrfToken;
+      }
+    }
     return config;
   });
 

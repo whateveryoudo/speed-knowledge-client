@@ -1,14 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { preloadAllEditorsOnIdle } from '#sk-web/plugins/ensureEditors'
 import { SpaceMemberRole } from '@sk/types'
-function isTokenExpired(token: string) {
-  try {
-    const tokenObj = JSON.parse(atob(token.split('.')[1] || ''))
-    return tokenObj.exp * 1000 < Date.now()
-  } catch {
-    return false
-  }
-}
+import { isLoggedIn } from '@sk/utils'
+import { useUserStore } from '#sk-web/store/useUserStore'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -192,26 +186,20 @@ const router = createRouter({
 })
 const whiteList = ['/login']
 
-router.beforeEach((to, from, next) => {
-  // 跨子域同步/邀请跳转时接收到的 auth_token：存入 localStorage 并从 URL Query 中剔除
-  if (to.query.auth_token) {
-    const token = to.query.auth_token as string
-    localStorage.setItem('access_token', token)
-    const query = { ...to.query }
-    delete query.auth_token
-    next({ path: to.path, query, hash: to.hash, replace: true })
-    return
+const sanitizeRedirect = (raw?: unknown): string => {
+  if (typeof raw !== 'string' || !raw || raw.startsWith('/login')) {
+    return '/dashboard'
   }
+  return raw
+}
 
-  const access_token = localStorage.getItem('access_token')
-  if (isTokenExpired(access_token || '')) {
-    localStorage.removeItem('access_token')
-  }
-  const valida_token = localStorage.getItem('access_token')
-  if (valida_token) {
-    if (to.path === '/login') {
-      const redirect = (to.query.redirect as string) || '/dashboard'
-      next({ path: redirect })
+router.beforeEach(async (to, _from, next) => {
+  const userStore = useUserStore()
+  const hasSession = isLoggedIn()
+
+  if (to.path === '/login') {
+    if (hasSession && (await userStore.ensureUserInfo())) {
+      next(sanitizeRedirect(to.query.redirect))
     } else {
       next()
     }
@@ -220,19 +208,24 @@ router.beforeEach((to, from, next) => {
 
   if (whiteList.includes(to.path) || to.meta.guestEntry) {
     next()
+    return
+  }
+
+  if (hasSession && (await userStore.ensureUserInfo())) {
+    next()
   } else {
-    next({ path: '/login', query: { redirect: window.location.pathname + window.location.search } })
+    userStore.clearUserInfo()
+    next({ path: '/login', query: { redirect: to.fullPath } })
   }
 })
 
 router.afterEach((to) => {
-  const token = localStorage.getItem('access_token')
   const isLoginPage = to.path === '/login'
 
   // 用户已登录状态：
   // 1. 若进入非文档页面（工作台、空间设置等）：1.5s 后空闲全量预热；
   // 2. 若冷启动直接进入文档：当前文档绝对优先按需加载，2.5s 后（当前文档已出字并进入阅读状态）在后台静默预热其余全部编辑器。
-  if (token && !isLoginPage) {
+  if (isLoggedIn() && !isLoginPage) {
     const isDocumentPage = to.path.includes('/document/')
     preloadAllEditorsOnIdle(isDocumentPage ? 2500 : 1500)
   }

@@ -172,14 +172,20 @@ const currentUserEmail = computed(() => {
   return userStore.userInfo?.email || userStore.userInfo?.username || ''
 })
 
-const handleSwitchAccount = () => {
-  localStorage.removeItem('access_token')
-  router.push({
-    path: '/login',
-    query: {
-      redirect: window.location.pathname + window.location.search,
-    },
-  })
+import { auth as authApi } from '@sk/api'
+
+const handleSwitchAccount = async () => {
+  try {
+    await authApi.logout()
+  } finally {
+    userStore.clearUserInfo()
+    router.push({
+      path: '/login',
+      query: {
+        redirect: window.location.pathname + window.location.search,
+      },
+    })
+  }
 }
 
 const token = computed(() => (route.query.token as string) || '')
@@ -252,14 +258,10 @@ const enterOrg = async (targetSlug?: string | null) => {
 
   if (orgType === OrgType.SPACE) {
     if (slug) {
-      // 1. 若支持子域环境，直接跳转到目标空间的专属二级域名 Dashboard（携带当前 Token 跨域同步）
+      // 1. 若支持子域环境，直接跳转到目标空间的专属二级域名 Dashboard（Cookie 已跨子域共享）
       const url = buildOrganizationDashboardUrl(slug)
       if (url) {
-        const token = localStorage.getItem('access_token')
-        const targetUrl = token
-          ? `${url}${url.includes('?') ? '&' : '?'}auth_token=${encodeURIComponent(token)}`
-          : url
-        window.location.href = targetUrl
+        window.location.href = url
         return
       }
       // 2. 若在本地无子域名模式下，根据返回的 slug 查询空间信息，切换当前 store 并进入

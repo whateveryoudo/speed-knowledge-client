@@ -58,9 +58,16 @@ const menuClick = (key: string) => {
             break
     }
 }
-const loginOut = () => {
-    // 这里是jwt无状态，不需要请求后端
-    localStorage.removeItem('access_token')
-    router.push('/login?redirect=' + encodeURIComponent(route.path))
+import { auth as authApi } from '@sk/api'
+import { useUserStore } from '#sk-web/store/useUserStore'
+
+const userStore = useUserStore()
+const loginOut = async () => {
+    try {
+        await authApi.logout()
+    } finally {
+        userStore.clearUserInfo()
+        router.push('/login?redirect=' + encodeURIComponent(route.path))
+    }
 }
 </script>

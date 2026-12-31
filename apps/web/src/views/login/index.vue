@@ -363,10 +363,10 @@ const handleLogin = async () => {
   }
 
   message.success('登录成功!')
-  localStorage.setItem('access_token', res.data.access_token)
   await userStore.getUserInfo()
-  const redirect = route.query.redirect as string
-  router.push(redirect || '/dashboard')
+  const rawRedirect = (route.query.redirect as string) || ''
+  const target = rawRedirect && !rawRedirect.startsWith('/login') ? rawRedirect : '/dashboard'
+  router.push(target)
 }
 
 const handleSubmit = async () => {

@@ -7,20 +7,18 @@ export const transformFileItem = (item: any) => ({
   fileName: item.file_name,
 })
 
+const getApiBase = () => (import.meta.env.VITE_APP_BASE_URL as string) || ''
+
 export function getAttachmentPreviewUrl(fileId: string) {
-  const access_token = localStorage.getItem('access_token')
-  const appUrl = import.meta.env.VITE_APP_PROXY_URL
-  return `${appUrl}${apiVersion}/attachment/preview/${fileId}?access_token=${access_token}`
+  return `${getApiBase()}${apiVersion}/attachment/preview/${fileId}`
 }
 
 export function getFilePreviewUrl(fileId: string) {
-  const access_token = localStorage.getItem('access_token')
-  const appUrl = import.meta.env.VITE_APP_PROXY_URL
-  return `${appUrl}${apiVersion}/attachment/onlyoffice/file-preview/${fileId}?access_token=${access_token}`
+  return `${getApiBase()}${apiVersion}/attachment/onlyoffice/file-preview/${fileId}`
 }
 
 export function getComponentsPreviewUrl(attachmentId: string) {
-  return `${import.meta.env.VITE_APP_PROXY_URL}${attachmentPrefix}/preview/${attachmentId}?access_token=${localStorage.getItem('access_token')}`
+  return `${getApiBase()}${attachmentPrefix}/preview/${attachmentId}`
 }
 
 /** 无需登录的附件预览（登录页组织 logo 等）
@@ -28,8 +26,7 @@ export function getComponentsPreviewUrl(attachmentId: string) {
  * 最终落到后端 `/api/v1/...`。若只写 `/api/v1/...` 会变成 `/v1/...` 而 404。
  */
 export function getPublicAttachmentPreviewUrl(attachmentId: string) {
-  const base = (import.meta.env.VITE_APP_BASE_URL as string) || ''
-  return `${base}${apiVersion}/attachment/public/preview/${attachmentId}`
+  return `${getApiBase()}${apiVersion}/attachment/public/preview/${attachmentId}`
 }
 
 /** 空间 icon：支持纯附件 ID、URL 或旧版对象结构，统一拼装公开预览 */

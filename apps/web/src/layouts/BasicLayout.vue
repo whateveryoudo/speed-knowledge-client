@@ -38,8 +38,9 @@ import type { Socket } from "socket.io-client";
 import { useSystemStore } from '../store/useSystemStore';
 import { useSpaceStore } from '../store/useSpaceStore';
 import { useUserStore } from '../store/useUserStore';
-import { getAccessToken, isLoggedIn } from '@sk/utils';
-import { notification as notificationApi } from '@sk/api';
+import { isLoggedIn } from '@sk/utils';
+import { auth as authApi, notification as notificationApi } from '@sk/api';
+import { to } from 'await-to-js';
 import { resolveSpaceIconUrl } from '#sk-web/plugins/editorApis';
 import AvatarDef from '#sk-web/assets/images/avatar_def.png';
 
@@ -76,7 +77,6 @@ const spaceForbiddenIcon = computed(() =>
 // 机器人相关接口前缀
 const prefixUrl = import.meta.env.VITE_APP_PROXY_URL as string + apiVersion + '/ai/robot/chat';
 const robotConfig = ref({
-    token: (window.localStorage.getItem('access_token')) as string,
     // 传入接口前缀，方便后续扩展
     endPoints: {
         stream: prefixUrl + '/stream',
@@ -92,18 +92,20 @@ const getUnreadNotificationCount = async () => {
     setUnreadNotificationCount(unreadCount);
 }
 
-const setupNotificationSocket = () => {
-    const rawToken = getAccessToken() || ''
-    if (!rawToken) {
+const setupNotificationSocket = async () => {
+    if (!isLoggedIn()) {
         return
     }
     getUnreadNotificationCount();
-    const token = rawToken.startsWith('Bearer ') ? rawToken : `Bearer ${rawToken}`
+    const [err, res] = await to(authApi.createWsTicket())
+    if (err || !res?.data?.ticket) {
+        return
+    }
 
     socket = io(`${import.meta.env.VITE_NOTIFICATION_URL}/notification`, {
         path: '/socket.io',
         auth: {
-            token,
+            ticket: res.data.ticket,
         },
     })
     socket.on('notification', (data) => {

@@ -195,9 +195,9 @@ function initSessionState(chatContext: ChatSessionContext) {
       `${config.endPoints.stream}`,
       {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + config.token,
         },
         body: JSON.stringify({
           session_id: sessionId,

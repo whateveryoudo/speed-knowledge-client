@@ -16,27 +16,26 @@ import { setAppContext } from '#sk-web/plugins/appContext'
 import { getComponentsPreviewUrl, transformFileItem } from '#sk-web/plugins/editorApis'
 
 
+import { useUserStore } from '#sk-web/store/useUserStore'
+
 let isRedirecting = false // 是否触发了重定向（防止页面多个接口触发多次）
 initSkApiConfig({
   baseURL: import.meta.env.VITE_APP_BASE_URL || '',
   onUnauthorized: () => {
     if (isRedirecting) return
+    useUserStore().clearUserInfo()
+    if (window.location.pathname === '/login') return
     isRedirecting = true
-    localStorage.removeItem('access_token')
-    if (router.currentRoute.value.path !== '/login') {
-      router
-        .push({
-          path: '/login',
-          query: {
-            redirect: window.location.pathname + window.location.search,
-          },
-        })
-        .finally(() => {
-          setTimeout(() => {
-            isRedirecting = false
-          }, 1000)
-        })
-    }
+    router
+      .push({
+        path: '/login',
+        query: { redirect: window.location.pathname + window.location.search },
+      })
+      .finally(() => {
+        setTimeout(() => {
+          isRedirecting = false
+        }, 1000)
+      })
   },
   onError: (msg: string) => {
     message.error(msg)
@@ -49,7 +48,6 @@ app.use(store)
 app.use(router)
 app.use(SpeedComponents as any, {
   iconfontUrl: [import.meta.env.VITE_ICONFONT_URL],
-  access_token: localStorage.getItem('access_token'),
   apis: {
     fileUploadSingle: attachmentApi.fileUploadSingle,
     getPreviewUrl: getComponentsPreviewUrl,

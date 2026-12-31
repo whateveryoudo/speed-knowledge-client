@@ -19,7 +19,6 @@ export function ensureTiptap(app: App = getAppContext()) {
       ])
       app.use(mod.default as any, {
         registerGlobal: false,
-        access_token: localStorage.getItem('access_token'),
         apis: {
           fileDownload: attachmentApi.fileDownload,
           fileUploadSingle: attachmentApi.fileUploadSingle,

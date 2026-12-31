@@ -103,7 +103,6 @@ async function installTiptapOnApp(app: App) {
   const mod = await import('@speed-editor/knowledge-editor/plugin')
   app.use(mod.default as any, {
     registerGlobal: false,
-    access_token: localStorage.getItem('access_token'),
     apis: {
       fileDownload: attachmentApi.fileDownload,
       fileUploadSingle: attachmentApi.fileUploadSingle,

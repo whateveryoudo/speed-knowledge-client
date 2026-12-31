@@ -114,7 +114,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, defineAsyncComponent, onMounted, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { DocumentType } from '@sk/types'
 import { ensureTiptap, ensureSheet, ensureBoard, preloadAllEditorsOnIdle } from '#sk-web/plugins/ensureEditors'
 import { storeToRefs } from 'pinia'
@@ -184,8 +184,17 @@ const defaultTitle = computed(() => {
   return '无标题文档'
 })
 const editorKey = computed(() => `${documentInfo.value.id}-${documentInfo.value.type}-${currentDocState.value.mode}`)
+import { auth as authApi } from '@sk/api'
+import { to } from 'await-to-js'
 const collaborationBaseUrl = import.meta.env.VITE_APP_COLLABORATE_URL as string
-const collaborationToken = window.localStorage.getItem('access_token') as string
+const collaborationToken = ref('')
+
+const refreshCollaborationTicket = async () => {
+  const [err, res] = await to(authApi.createWsTicket())
+  if (!err && res?.data?.ticket) {
+    collaborationToken.value = res.data.ticket
+  }
+}
 
 const wordEditorProps = useWordEditorProps({
   documentInfo,
@@ -215,7 +224,8 @@ const onWordTitleUpdate = (val: string) => {
   knowledgeStore.handleUpdateDocumentName(documentInfo.value.id, val, 'editor')
 }
 
-const changeToEdit = () => {
+const changeToEdit = async () => {
+  await refreshCollaborationTicket()
   knowledgeStore.updateNode(documentInfo.value.id, { mode: 'edit' })
 }
 
@@ -230,6 +240,7 @@ watch(
     if (val) {
       resetCollaborators()
       knowledgeStore.initDocumentDetail()
+      refreshCollaborationTicket()
     }
   },
   { immediate: true },

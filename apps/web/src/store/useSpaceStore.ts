@@ -142,11 +142,7 @@ export const useSpaceStore = defineStore('space', () => {
   const enterPersonalSpace = async () => {
     const domain = getSpaceSubdomain(window.location.hostname)
     if (domain) {
-      const token = localStorage.getItem('access_token')
-      const targetUrl = `${getMainOrigin()}/dashboard`
-      window.location.href = token
-        ? `${targetUrl}${targetUrl.includes('?') ? '&' : '?'}auth_token=${encodeURIComponent(token)}`
-        : targetUrl
+      window.location.href = `${getMainOrigin()}/dashboard`
       return
     }
     await getSpaceInfoByUser()
@@ -160,11 +156,7 @@ export const useSpaceStore = defineStore('space', () => {
     }
     const url = buildOrganizationDashboardUrl(space.domain)
     if (url) {
-      const token = localStorage.getItem('access_token')
-      const targetUrl = token
-        ? `${url}${url.includes('?') ? '&' : '?'}auth_token=${encodeURIComponent(token)}`
-        : url
-      window.location.href = targetUrl
+      window.location.href = url
       return
     }
     // 本地开发：无子域名时直接写入当前 store
